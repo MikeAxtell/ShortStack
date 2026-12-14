@@ -1,6 +1,6 @@
 #!/usr/bin/env python
 
-version = '4.1.2'
+version = '4.2.0'
 
 # Main script / control is at the BOTTOM of this file
 
@@ -539,6 +539,14 @@ def check_file_list_ext(file_list, exts_list):
                    'Valid extensions are {0}.'.format(exts_list))
             sys.exit(msg)
 
+def valid_mismatches(x):
+        # Must be integer >= 0
+        out = int(x)
+        if(out < 0):
+            msg = 'Invalid value for option mismatches. Must be integer 0 or higher.'
+            sys.exit(msg)
+
+
 def ShortStack_argparse(ss_version):
     """Command line parsing for ShortStack.
 
@@ -681,9 +689,13 @@ def ShortStack_argparse(ss_version):
     ### Options in perl ShortStack that are not yet implemented here
 
     # --sort_mem  ... ignored for now. Is it needed?
-    # --mismatches ... re-visit after writing alignment section
     # --foldsize ... re-visit when analysis is constructed
-
+    parser.add_argument('--mismatches',
+                        type=valid_mismatches,
+                        default=1,
+                        help='This sets the maximum number of mismatches ' +
+                        'allowed during bowtie alignment of sRNA-seq reads. ' +
+                        'It sets the bowtie -v option. Default: 1')
     # Parse the arguments
     args = parser.parse_args()
 
@@ -1094,7 +1106,8 @@ def al_pass_1(c_file, args):
     rs1_sam_fh = open(rs1_sam, "w")
 
     # bowtie arguments
-    bt_args = (['bowtie', input_option, '-p', str(args.threads), '-v', '1',
+    #bt_args = (['bowtie', input_option, '-p', str(args.threads), '-v', '1',
+    bt_args = (['bowtie', input_option, '-p', str(args.threads), '-v', str(args.mismatches),
         '-k', '20', '-S', '--best', '--strata', '-x',
         args.genomefile, c_file])
     
@@ -1859,7 +1872,8 @@ def denovo_clusters(bamfile, args, fai, loci, read_count, bam_type):
 
         # compute total reads for rpm calculation
         all_reads = read_count
-        min_reads = round(args.mincov * (all_reads / 1E6))
+        #min_reads = round(args.mincov * (all_reads / 1E6))
+        min_reads = max(1, round(args.mincov * (all_reads / 1E6)))
 
         print(f'With {all_reads} total reads and mincov of {str(args.mincov)} ' +
             f'reads per million, the min read depth is {min_reads}')
@@ -2253,7 +2267,8 @@ def quant_controller (args, merged_bam, all_bed, read_count, bam_type):
         tqdm.set_lock(mp.RLock())
 
         # Determine threshold for microRNA de novo finding (if needed)
-        mir_cutoff = round(args.mincov * (read_count / 1E6))
+        # mir_cutoff = round(args.mincov * (read_count / 1E6))
+        mir_cutoff = max(1, round(args.mincov * (read_count / 1E6)))
 
         q_iter = list(zip([args] * len(chunk_files), 
             [merged_bam] * len(chunk_files), chunk_files,
