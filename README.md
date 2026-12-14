@@ -34,27 +34,19 @@ If you use `ShortStack` in support of your work, please cite one or more of the 
 
 # Installation
 
-You can either use the `conda` package manager to install from the bioconda channel, or manually set up an environment. Use of `conda`/bioconda is *highly* recommended!
+A recipe is available on [Bioconda](https://bioconda.github.io). Use of the `pixi` package manager is *highly* recommended! General instructions for using `pixi` with Bioconda can found on the [Bioconda](https://bioconda.github.io) website.
 
-## Install using conda (recommended)
+## Install using pixi (recommended)
 
-First, install `conda`, and then set it up to use the bioconda channel following the instructions at <https://bioconda.github.io>
+First, install `pixi`, and then set it up to use the bioconda channel following the instructions at <https://bioconda.github.io>
 
-Then, follow instructions below based on your system to install the dependencies to a new environment and activate the environment.
+Then:
 
-### Linux or Intel-Mac
 ```
-conda create --name ShortStack4 shortstack 
-conda activate ShortStack4
-```
-
-### Silicon-Mac
-Some dependencies have not been compiled for the newer Silicon-based Macs on bioconda, so we need to force conda to install the osx-64 (Intel) versions instead. Silicon Macs can run Intel code using built-in Rosetta translation.
-```
-conda create --name ShortStack4
-conda activate ShortStack4
-conda config --env --set subdir osx-64
-conda install shortstack
+mkdir my_shortstack_project
+cd my_shortstack_project
+pixi init
+pixi add shortstack
 ```
 
 ## Manual installation
@@ -146,7 +138,7 @@ Read alignment is often the most time-consuming portion of the analysis. *MIRNA*
 For testing we will use the *Arabidopsis thaliana* TAIR10 genome assembly, including plastid and mitochondrial genomes. The Axtell Lab website is serving a copy of this that is easy to obtain:
 
 ```
-curl https://plantsmallrnagenes.science.psu.edu/ath-b10/Arabidopsis_thalianaTAIR10.fa -ko Arabidopsis_thalianaTAIR10.fa
+curl http://plantsmallrnagenes.psu.edu/Lunardon/ath-b10/Arabidopsis_thalianaTAIR10.fa.gz -ko Arabidopsis_thalianaTAIR10.fa
 ```
 ### Raw sRNA-seq Reads
 We can obtain some example *A. thaliana* sRNA-seq data from SRA using the SRA toolkit. If you don't already have the sra toolkit installed you can obtain it at https://github.com/ncbi/sra-tools/wiki/01.-Downloading-SRA-Toolkit
