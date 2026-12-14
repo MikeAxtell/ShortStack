@@ -69,9 +69,14 @@ Then, download the `ShortStack` script from this github repo. Make it executable
 
 # Usage
 ```
-ShortStack [-h] [--version] (--genomefile GENOMEFILE | --autotrim_only) [--known_miRNAs KNOWN_MIRNAS] (--readfile [READFILE ...] | --bamfile [BAMFILE ...]) [--outdir OUTDIR] [--adapter ADAPTER | --autotrim]
-                  [--autotrim_key AUTOTRIM_KEY] [--threads THREADS] [--mmap {u,f,r}] [--align_only] [--dicermin DICERMIN] [--dicermax DICERMAX] [--locifile LOCIFILE | --locus LOCUS] [--nohp] [--dn_mirna]
+ShortStack [-h] [--version] (--genomefile GENOMEFILE | --autotrim_only)
+                  [--known_miRNAs KNOWN_MIRNAS] (--readfile [READFILE ...] | --bamfile [BAMFILE ...])
+                  [--outdir OUTDIR] [--adapter ADAPTER | --autotrim] [--autotrim_key AUTOTRIM_KEY]
+                  [--threads THREADS] [--mmap {u,f,r}] [--align_only] [--dicermin DICERMIN]
+                  [--dicermax DICERMAX] [--locifile LOCIFILE | --locus LOCUS] [--nohp] [--dn_mirna]
                   [--strand_cutoff STRAND_CUTOFF] [--mincov MINCOV] [--pad PAD] [--make_bigwigs]
+                  [--mismatches MISMATCHES]
+
 ```
 
 ## Required
@@ -104,6 +109,7 @@ ShortStack [-h] [--version] (--genomefile GENOMEFILE | --autotrim_only) [--known
     - `f` : Fractional weighting scheme for placement of multi-mapped reads.
     - `r` : Multi-mapped read placement is random.
 - `--align_only` : This switch will cause ShortStack to terminate after the alignment phase; no analysis occurs.
+- `--mismatches` : This sets the maximum number of mismatches allowed during bowtie alignment of sRNA-seq reads. It sets the bowtie -v option. Default: 1
 - `--dicermin DICERMIN` : An integer setting the minimum size (in nucleotides) of a valid small RNA. Together with `--dicermax`, this option sets the bounds to discriminate Dicer-derived small RNA loci from other loci. >= 80% of the reads in a given cluster must be in the range indicated by `--dicermin` and `--dicermax`.
     - default: 21
 - `--dicermax DICERMAX` : An integer setting the minimum size (in nucleotides) of a valid small RNA. Together with `--dicermin`, this option sets the bounds to discriminate Dicer-derived small RNA loci from other loci. >= 80% of the reads in a given cluster must be in the range indicated by `--dicermin` and `--dicermax`.
@@ -138,25 +144,16 @@ Read alignment is often the most time-consuming portion of the analysis. *MIRNA*
 For testing we will use the *Arabidopsis thaliana* TAIR10 genome assembly, including plastid and mitochondrial genomes. The Axtell Lab website is serving a copy of this that is easy to obtain:
 
 ```
-curl http://plantsmallrnagenes.psu.edu/Lunardon/ath-b10/Arabidopsis_thalianaTAIR10.fa.gz -ko Arabidopsis_thalianaTAIR10.fa
+curl http://plantsmallrnagenes.psu.edu/Lunardon/ath-b10/Arabidopsis_thalianaTAIR10.fa.gz -o Arabidopsis_thalianaTAIR10.fa.gz
+gzip -d Arabidopsis_thalianaTAIR10.fa.gz
 ```
 ### Raw sRNA-seq Reads
-We can obtain some example *A. thaliana* sRNA-seq data from SRA using the SRA toolkit. If you don't already have the sra toolkit installed you can obtain it at https://github.com/ncbi/sra-tools/wiki/01.-Downloading-SRA-Toolkit
-
-After installing the sra toolkit you should configure it .. see <https://github.com/ncbi/sra-tools/wiki/03.-Quick-Toolkit-Configuration>
-
-*tip* I like to configure sra tools to prefetch and download to the working directory. That way I can remember to get rid of the pre-fetched directories when I have dumped the FASTQ.
-
-Then you can use the standard `prefetch` and `fasterq-dump` method to retrieve the FASTQ files.
+We can obtain some example *A. thaliana* sRNA-seq data from SRA using the SRA toolkit. If you don't already have the sra toolkit installed you can obtain it at https://github.com/ncbi/sra-tools/wiki/01.-Downloading-SRA-Toolkit. Or if you are using pixi simply `pixi add sra-toolkit`. Then you can use the standard `fasterq-dump` method to retrieve the FASTQ files.
 
 ```
-prefetch SRR3222443 SRR3222444 SRR3222445
 fasterq-dump SRR3222443 SRR3222444 SRR3222445
 ```
 You will now have 3 `.fastq` files of raw (untrimmed) sRNA-seq reads. These data are derived from Col-0 *Arabidopsis thaliana* immature inflorescence tissues (see Wang et al. 2017 <https://doi.org/10.1111/tpj.13463>)
-
-#### Alternative using SRA run browser
-Sometimes sra-tools is a pain to use. Alternatively, you can use the web interface at <https://trace.ncbi.nlm.nih.gov/Traces/?view=run_browser&display=metadata> to grab the example data, searching by SRR accession number, and downloading FASTQ.
 
 ### Known miRNAs
 To get a list of known miRNAs, we will use all [miRBase](https://www.mirbase.org) annotated mature miRNAs from miRBase. First, download the `mature.fa` file from miRBase at <https://mirbase.org/download/>. Then filter it to get only the `ath` ones (*e.g.* the ones from *A. thaliana*).
